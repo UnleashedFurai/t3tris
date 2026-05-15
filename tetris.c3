@@ -11,7 +11,7 @@ bool[HEIGHT][WIDTH] board = {};
 fn void drawBoard(void* w) {
 	for (int i=HEIGHT-1; i>=0; i--) {
 		for (int j=WIDTH-1; j>=0; j--) {
-			nc::mvwprintw(w, i+1, j+1, (CChar*)(board[j][i] ? "X" : "_"));
+			nc::mvwprintw(w, i+1, 2*j+1, (board[j][i] ? "[]\0" : "__\0"));
 		}
 	}
 }
@@ -37,7 +37,7 @@ fn void main() {
 
 	int y = nc::getmaxy(scr);
 	int x = nc::getmaxx(scr);
-	void* tet = nc::derwin(scr, HEIGHT+2, WIDTH+2, y/2-HEIGHT/2, x/2-WIDTH/2);
+	void* tet = nc::derwin(scr, HEIGHT+2, (WIDTH*2)+2, y/2-HEIGHT/2, x/2-WIDTH/2);
 
 	do GAMELOOP: {
 		while (1) {
