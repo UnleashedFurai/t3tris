@@ -61,16 +61,17 @@ fn void main() {
 			int c = nc::getch();
 			switch (c) {
 			case 27: /* exit */ break GAMELOOP;
-			case 'r': r=(r+1)%4;
-			case 'p': p=(p+1)%7;
+			case 'x': r=(r+1)%4;
+			case 'z': r=(r+4-1)%4;
+			case 'n': p=(p+1)%7; r=0;
 			default:
+				nc::mvprintw(1, 1, "keycode: %d\0", c);
 			}
 
 			nc::clear();
 
 			nc::box(tet, 0, 0);
 			drawBoard(tet);
-
 			drawPiece(tet, p, r, px, py);
 			
 			nc::refresh();
