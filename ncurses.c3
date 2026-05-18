@@ -17,3 +17,4 @@ extern fn int wgetch(void*);
 extern fn int endwin();
 extern fn bool has_colors();
 extern fn int clear();
+extern fn int wclear(void*);
