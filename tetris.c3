@@ -1,3 +1,5 @@
+import std::math::random;
+
 import nc;
 import pcs;
 
@@ -34,15 +36,51 @@ fn void drawPiece(void* w, int p, int r, int x, int y) {
 	}
 }
 
-fn bool collisionCheckX(int p, int r, int x) {
-	int[<4>] pmeta = pcs::PIECE_META[p][r];
-	return WIDTH>=x+pmeta[1] && x-pmeta[3]>=0;
+fn bool collisionCheck(int p, int r, int x, int y) {
+	int[<2>][4] piece = pcs::PIECES[p][r];
+	for (int i=0; i<4; i++) {
+		if (x+piece[i][1] -1 >= WIDTH || x+piece[i][1] <= 0) return false;
+		if (y+piece[i][0]-1 >= HEIGHT || y+piece[i][0] <=0) return false;
+		if (board[x+piece[i][1]-1][y+piece[i][0]-1]) return false;
+	}
+	return true;
 }
 
-fn bool collisionCheckY(int p, int r, int y) {
-	int[<4>] pmeta = pcs::PIECE_META[p][r];
-	return HEIGHT>=y+pmeta[0] && y-pmeta[2]>=0;
+fn bool collisionCheckX(int p, int r, int x, int y) {
+	int[<2>][4] piece = pcs::PIECES[p][r];
+	for (int i=0; i<4; i++) {
+		if (x+piece[i][1]-1 >= WIDTH || x+piece[i][1] <= 0) return false;
+	}
+	return true;
+}
+
+fn bool collisionCheckY(int p, int r, int x, int y) {
+	int[<2>][4] piece = pcs::PIECES[p][r];
+	for (int i=0; i<4; i++) {
+		if (y+piece[i][0]-1 >= HEIGHT || y+piece[i][0] <= 0) return false;
+	}
+	return true;
+}
+
+fn bool isFloored(int p, int r, int x, int y) {
+	int[<2>][4] piece = pcs::PIECES[p][r];
+	for (int i=0; i<4; i++) {
+		if (y+piece[i][0] >= HEIGHT ||
+		board[x+piece[i][1]-1][y+piece[i][0]]) return true;
+	}
+	return false;
 }	
+
+fn bool isGameOver() {
+	return board[WIDTH/2][0];
+}
+
+fn void placePiece(int p, int r, int x, int y) {
+	int[<2>][4] piece = pcs::PIECES[p][r];
+	for (int i=0; i<4; i++) {
+		board[x+piece[i][1]-1][y+piece[i][0]-1] = true;
+	}
+}
 
 fn void main() {
 	void* scr = nc::initscr();
@@ -51,17 +89,20 @@ fn void main() {
 
 	int y = nc::getmaxy(scr);
 	int x = nc::getmaxx(scr);
-	void* tet = nc::derwin(scr, HEIGHT+2, (WIDTH*WIDTHMOD)+2, y/2-HEIGHT/2, x/2-WIDTH/2);
+	void* tet = nc::derwin(scr, HEIGHT+2, (WIDTH*WIDTHMOD)+2,
+						   y/2-(HEIGHT+2)/2, x/2-((WIDTH*WIDTHMOD)+2)/2);
 
 	drawBoard(tet);
 	nc::refresh();
 
 	do GAMELOOP: {
-		int p=0;
+		int p=random::rand(7);
 		int r=0;
 		int px=WIDTH/2;
 		int py=1;
+
 		int act=-1;
+
 		while (1) {
 			int c = nc::getch();
 			switch (c) {
@@ -72,31 +113,38 @@ fn void main() {
 			case 's': r=safeinc(r, 4); act=3;
 			case 'd': r=safedec(r, 4); act=4;
 
+			case 'k': break GAMELOOP;
+
 			case 'n': p=safeinc(p, 7); r=0;
-			case 'r': px=WIDTH/2; py=1;
+			case 'r': px=WIDTH/2; py=1; board = {};
 			}
 
-			nc::clear();
-
-			bool cx = collisionCheckX(p, r, px);
-			bool cy = collisionCheckY(p, r, py);
-
-			if (!(cx && cy)) {
+			if (!collisionCheck(p, r, px, py)) {
 				switch (act) {
 				case 0: px++;
 				case 1: px--;
 				case 2: py--;
 				case 3: nextcase;
-				case 4: if (!cy) {
-						while(!collisionCheckY(p, r, py)) py--;
-					} else if (!cx) {
-						if (px>WIDTH/2)
-							{ while(!collisionCheckX(p, r, px)) px--; }
-						else { while(!collisionCheckX(p, r, px)) px++; }
-					}
+				case 4: while (!collisionCheckY(p, r, px, py)) py--;
+						if (px >= WIDTH/2)
+							{ while (!collisionCheckX(p, r, px, py)) px--; }
+						else { while (!collisionCheckX(p, r, px, py)) px++; }
 				}
 				c=-1;
 			}
+
+			if (isFloored(p, r, px, py)) {
+				placePiece(p, r, px, py);
+
+				if (isGameOver()) break GAMELOOP;
+
+				p=random::rand(7);
+				r=0;
+				px=WIDTH/2;
+				py=1;
+			}
+
+			nc::clear();
 
 			drawBoard(tet);
 			drawPiece(tet, p, r, px, py);
@@ -104,6 +152,12 @@ fn void main() {
 			nc::refresh();
 		}
 	};
+
+	nc::mvprintw(y/2-1, x/2-4, "GAME OVER");
+	nc::mvprintw(y/2, x/2-4, "YOU LOSE");
+	nc::mvprintw(y/2+1, x/2-10, "PRESS ANY KEY TO EXIT");
+	nc::refresh();
+		
 	nc::getch();
 	nc::endwin();
 }
