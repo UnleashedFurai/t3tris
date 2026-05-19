@@ -19,6 +19,7 @@ The keybinds are vim-inspired.
 | L   | move piece right              |
 | S   | rotate piece counterclockwise |
 | D   | rotate piece clockwise        |
+| ESC | end the game                  |
 
 ** Motive
 
