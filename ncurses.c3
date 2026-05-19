@@ -18,3 +18,6 @@ extern fn int endwin();
 extern fn bool has_colors();
 extern fn int clear();
 extern fn int wclear(void*);
+extern fn void timeout(int);
+extern fn void wtimeout(void*, int);
+extern fn int notimeout(void*, bool);
