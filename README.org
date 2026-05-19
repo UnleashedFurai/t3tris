@@ -1,0 +1,35 @@
+* T3tris
+
+A tetris clone hand-written in C3.
+
+** Description
+
+This is a relatively conservative clone of tetris.
+It is based primarily on the limited feature-set of NES tetris,
+Though some modern conveniences, namely hard drops and previews, are included.
+
+** Keybinds
+
+The keybinds are vim-inspired.
+
+| Key | Action                        |
+|-----+-------------------------------|
+| H   | move piece left               |
+| J   | hard drop piece               |
+| L   | move piece right              |
+| S   | rotate piece counterclockwise |
+| D   | rotate piece clockwise        |
+
+** Motive
+
+This project was written as a brief foray into the C3 language.
+It tests basic interop with C in its use of =ncurses=.
+
+** Dependencies
+
+This project was written and tested against =ncurses= (6.6) and =c3c= (0.7.11).
+
+** Compilation
+
+A Makefile is included.
+The project can be compiled by running =make= in the project's root directory.
