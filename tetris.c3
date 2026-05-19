@@ -1,3 +1,8 @@
+/*
+ * This program is released under the GPL-2.0 license.
+ *  For more information, see the LICENSE file.
+ */
+
 import std::math::random;
 
 import nc;

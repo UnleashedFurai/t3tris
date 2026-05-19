@@ -1,3 +1,8 @@
+/*
+ * This program is released under the GPL-2.0 license.
+ *  For more information, see the LICENSE file.
+ */
+
 module pcs;
 
 const int[<2>][4][4][7] PIECES = {
