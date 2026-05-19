@@ -11,6 +11,8 @@ const CChar* FILLED = "[]\0";
 const CChar* EMPTY = ". \0";
 
 bool[HEIGHT][WIDTH] board = {};
+int lines = 0;
+
 
 macro safeinc(x, m) {
 	return (x+1)%m;
@@ -71,6 +73,31 @@ fn bool isFloored(int p, int r, int x, int y) {
 	return false;
 }	
 
+fn bool isLineFilled(int l){
+	for (int i=0; i<WIDTH; i++) {
+		if (!board[i][l]) return false;
+	}
+	return true;
+}
+
+fn void dropLinesAbove(int l) {
+	for (int i=l; i>0; i--) {
+		for (int j=0; j<WIDTH; j++) {
+			board[j][i] = board[j][i-1];
+		}
+	}
+}
+
+fn void checkLines(int p, int r, int x, int y) {
+	int[<2>][4] piece = pcs::PIECES[p][r];
+	for (int i=0; i<4; i++) {
+		if (isLineFilled(y+piece[i][0]-1)) {
+			dropLinesAbove(y+piece[i][0]-1);
+			lines++;
+		}
+	}
+}
+
 fn bool isGameOver() {
 	return board[WIDTH/2][0];
 }
@@ -93,7 +120,12 @@ fn void main() {
 						   y/2-(HEIGHT+2)/2, x/2-((WIDTH*WIDTHMOD)+2)/2);
 
 	drawBoard(tet);
+
+	nc::mvprintw(y/2+1, x/2-10, "PRESS ANY KEY TO PLAY");
+
 	nc::refresh();
+
+	nc::getch();
 
 	do GAMELOOP: {
 		int p=random::rand(7);
@@ -136,6 +168,8 @@ fn void main() {
 			if (isFloored(p, r, px, py)) {
 				placePiece(p, r, px, py);
 
+				checkLines(p, r, px, py);
+
 				if (isGameOver()) break GAMELOOP;
 
 				p=random::rand(7);
@@ -154,7 +188,7 @@ fn void main() {
 	};
 
 	nc::mvprintw(y/2-1, x/2-4, "GAME OVER");
-	nc::mvprintw(y/2, x/2-4, "YOU LOSE");
+	nc::mvprintw(y/2, x/2-10, "YOU CLEARED %.3d LINES", lines);
 	nc::mvprintw(y/2+1, x/2-10, "PRESS ANY KEY TO EXIT");
 	nc::refresh();
 		
